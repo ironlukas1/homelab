@@ -9,6 +9,7 @@
 # Each target is independent: if one is unreachable (NAS full, second target powered
 # off) it is logged and skipped, and the other still gets a copy.
 set -u
+umask 077   # dumps hold password and photo databases: owner-only
 
 SRC=/home/admin/homelab
 DUMPS="$SRC/_dumps"
