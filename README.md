@@ -86,9 +86,9 @@ flowchart TB
 restart-loop, and the media apps' own health checks.
 
 [Alertmanager](monitoring/alertmanager/alertmanager.yml) doesn't page me directly. It
-sends alerts to an **AI agent in n8n** that investigates through a small,
+sends alerts to an **AI agent in n8n** ([Big G](https://github.com/ironlukas1/big-g)) that investigates through a small,
 **allowlisted ops API**: container status, logs, restarts (never of itself; Home
-Assistant only during the day), image cleanup, Prometheus queries, read-only views
+Assistant only at night), image cleanup, Prometheus queries, read-only views
 into the media apps. It fixes what it is allowed to and messages me on Telegram only
 for what it can't. A dedup step makes each warning reach it at most once a day and
 each critical alert at most every two hours. If the agent itself is down, the raw
