@@ -1,0 +1,36 @@
+# Alerts do not go straight to the phone. They go to an AI agent (n8n) that
+# investigates first, fixes what it is allowed to, and only pings a human for
+# what it cannot fix. A web desktop on the same host shows every alert too.
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: agent
+  group_by: ["alertname", "severity"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h          # don't re-nag for something already known
+  routes:
+    - matchers:
+        - severity = "critical"
+      receiver: agent
+      group_wait: 10s
+      repeat_interval: 2h
+
+receivers:
+  - name: agent
+    webhook_configs:
+      - url: http://space:3000/hooks/${SPACE_HOOK_TOKEN}/alertmanager
+        send_resolved: true
+      - url: http://n8n:5678/webhook/${N8N_ALERT_WEBHOOK}
+        send_resolved: true
+        http_config:
+          authorization:
+            type: Bearer
+            credentials_file: /etc/alertmanager/n8n-hook.token
+
+inhibit_rules:
+  # If the disk is already critical, don't also send the warning.
+  - source_matchers: [severity = "critical"]
+    target_matchers: [severity = "warning"]
+    equal: ["alertname"]

@@ -1,0 +1,25 @@
+# Template for a new web service. Copy to <service>/docker-compose.yml.
+# No `ports:` -- Traefik reaches the container over the shared `homelab` network.
+# (Docker-published ports bypass ufw, so anything published is public.)
+services:
+  myservice:
+    image: someimage:1.2.3
+    container_name: myservice
+    restart: unless-stopped
+    mem_limit: 1g
+    env_file: .env                     # chmod 600, never committed
+    volumes:
+      - ./data:/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.myservice.rule=Host(`myservice.example.com`)
+      - traefik.http.routers.myservice.entrypoints=websecure
+      - traefik.http.routers.myservice.tls.certresolver=letsencrypt
+      - traefik.http.services.myservice.loadbalancer.server.port=8080   # port INSIDE the container
+      # stateful or critical services opt out of nightly auto-updates:
+      # - com.centurylinklabs.watchtower.enable=false
+    networks: [homelab]
+
+networks:
+  homelab:
+    external: true
